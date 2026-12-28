@@ -1,0 +1,27 @@
+package com.example.backend;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private AppUser owner;
+
+    private String title;
+    private String fileName;
+
+    protected Book() {}
+
+    public Book(AppUser owner, String title, String fileName) {
+        this.owner = owner;
+        this.title = title;
+        this.fileName = fileName;
+    }
+
+    public Long getId() { return id; }
+    public String getTitle() { return title; }
+}
