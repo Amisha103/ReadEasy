@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react'
+// with the other imports
+import Library from './Library'
 
-export default function App() {
-  const [message, setMessage] = useState('Loading...')
+// with the other useState lines
+const [loggedIn, setLoggedIn] = useState(false)
 
-  useEffect(() => {
-    fetch('/api/hello')
-      .then(res => res.ok ? res.text() : Promise.reject())
-      .then(setMessage)
-      .catch(() => setMessage('Could not reach the backend'))
-  }, [])
+// replace the existing useEffect
+useEffect(() => {
+  fetch('/api/hello')
+  fetch('/api/me').then(r => setLoggedIn(r.ok))
+}, [])
 
-  return <h1>{message}</h1>
-}
+// in login(), after: const me = await fetch('/api/me')
+setLoggedIn(me.ok)
+{loggedIn && <Library token={token} />}
