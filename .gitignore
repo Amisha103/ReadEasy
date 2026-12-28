@@ -1,0 +1,19 @@
+# builds and dependencies
+target/
+node_modules/
+dist/
+
+# editor files
+.idea/
+*.iml
+
+# secrets and local files
+.env
+*.env
+application-local.properties
+*.log
+build-log.txt
+
+# books
+*.epub
+*.pdf
