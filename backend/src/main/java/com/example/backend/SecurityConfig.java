@@ -1,17 +1,41 @@
 package com.example.backend;
 
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/hello").permitAll()
-                .anyRequest().authenticated());
+        http.csrf(csrf -> csrf.spa())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/hello", "/api/register", "/error").permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginProcessingUrl("/api/login")
+                        .successHandler((req, res, a) -> res.setStatus(200))
+                        .failureHandler((req, res, e) -> res.setStatus(401)))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
         return http.build();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    UserDetailsService userDetailsService(AppUserRepository users) {
+        return email -> users.findByEmail(email.toLowerCase())
+                .map(u -> User.withUsername(u.getEmail())
+                        .password(u.getPasswordHash()).roles("USER").build())
+                .orElseThrow(() -> new UsernameNotFoundException("Not found"));
     }
 }
