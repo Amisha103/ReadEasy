@@ -24,6 +24,9 @@ public class SecurityConfig {
                         .failureHandler((req, res, e) -> res.setStatus(401)))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+        http.logout(logout -> logout
+                .logoutUrl("/api/logout")
+                .logoutSuccessHandler((req, res, auth) -> res.setStatus(200)));
         return http.build();
     }
 

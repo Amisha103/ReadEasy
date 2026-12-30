@@ -56,7 +56,8 @@ public class BookController {
         Files.createDirectories(uploadDir);
         file.transferTo(uploadDir.resolve(storedName));
 
-        AppUser owner = users.findByEmail(principal.getName()).orElseThrow();
+        AppUser owner = users.findByEmail(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         books.save(new Book(owner, title, storedName));
     }
 
