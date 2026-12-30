@@ -1,5 +1,7 @@
-package com.example.backend;
+package com.example.backend.user;
 
+import com.example.backend.user.AppUser;
+import com.example.backend.user.AppUserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.security.Principal;

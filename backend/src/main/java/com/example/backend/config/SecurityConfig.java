@@ -1,5 +1,6 @@
-package com.example.backend;
+package com.example.backend.config;
 
+import com.example.backend.user.AppUserRepository;
 import org.springframework.context.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;

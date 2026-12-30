@@ -1,15 +1,21 @@
-// with the other imports
-import Library from './Library'
+import { useEffect, useState } from 'react'
+import AuthForm from './features/auth/AuthForm'
+import Library from './features/library/Library'
 
-// with the other useState lines
-const [loggedIn, setLoggedIn] = useState(false)
+export default function App() {
+  const [loggedIn, setLoggedIn] = useState(false)
 
-// replace the existing useEffect
-useEffect(() => {
-  fetch('/api/hello')
-  fetch('/api/me').then(r => setLoggedIn(r.ok))
-}, [])
+  useEffect(() => {
+    fetch('/api/hello') // gets the security cookie
+    fetch('/api/me').then(r => setLoggedIn(r.ok))
+  }, [])
 
-// in login(), after: const me = await fetch('/api/me')
-setLoggedIn(me.ok)
-{loggedIn && <Library token={token} />}
+  return (
+    <main>
+      <h1>ReadEasy</h1>
+      {loggedIn
+        ? <Library />
+        : <AuthForm onLogin={() => setLoggedIn(true)} />}
+    </main>
+  )
+}

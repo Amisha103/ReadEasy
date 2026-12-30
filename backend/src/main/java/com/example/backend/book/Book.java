@@ -1,5 +1,6 @@
-package com.example.backend;
+package com.example.backend.book;
 
+import com.example.backend.user.AppUser;
 import jakarta.persistence.*;
 
 @Entity
