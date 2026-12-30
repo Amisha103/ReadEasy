@@ -1,14 +1,15 @@
 package com.example.backend.book;
 
+import com.example.backend.user.AppUser;
+import com.example.backend.user.AppUserRepository;
 import java.io.IOException;
 import java.nio.file.*;
 import java.security.Principal;
 import java.util.*;
-
-import com.example.backend.user.AppUser;
-import com.example.backend.user.AppUserRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
-    record BookView(Long id, String title) {}
+    record BookView(Long id, String title, boolean pdf) {}
 
     private final BookRepository books;
     private final AppUserRepository users;
@@ -32,7 +33,8 @@ public class BookController {
     @GetMapping
     List<BookView> list(Principal principal) {
         return books.findByOwnerEmailOrderByIdDesc(principal.getName()).stream()
-                .map(b -> new BookView(b.getId(), b.getTitle()))
+                .map(b -> new BookView(b.getId(), b.getTitle(),
+                        b.getFileName().endsWith(".pdf")))
                 .toList();
     }
 
@@ -41,17 +43,36 @@ public class BookController {
     void upload(@RequestParam("file") MultipartFile file, Principal principal)
             throws IOException {
         String name = Objects.requireNonNullElse(file.getOriginalFilename(), "");
-        if (!name.toLowerCase().endsWith(".epub")) {
+        String lower = name.toLowerCase();
+        String ext = lower.endsWith(".pdf") ? ".pdf"
+                : lower.endsWith(".epub") ? ".epub" : null;
+        if (ext == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        String title = name.substring(0, name.length() - 5);
+        String title = name.substring(0, name.length() - ext.length());
         if (title.length() > 255) title = title.substring(0, 255);
 
-        String storedName = UUID.randomUUID() + ".epub";
+        String storedName = UUID.randomUUID() + ext;
         Files.createDirectories(uploadDir);
         file.transferTo(uploadDir.resolve(storedName));
 
         AppUser owner = users.findByEmail(principal.getName()).orElseThrow();
         books.save(new Book(owner, title, storedName));
     }
-} 
+
+    @GetMapping("/{id}/file")
+    ResponseEntity<Resource> file(@PathVariable Long id, Principal principal) {
+        Book book = books.findByIdAndOwnerEmail(id, principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Resource resource =
+                new FileSystemResource(uploadDir.resolve(book.getFileName()));
+        if (!resource.exists()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return ResponseEntity.ok()
+                .contentType(book.getFileName().endsWith(".pdf")
+                        ? MediaType.APPLICATION_PDF
+                        : MediaType.parseMediaType("application/epub+zip"))
+                .body(resource);
+    }
+}

@@ -25,4 +25,5 @@ public class Book {
 
     public Long getId() { return id; }
     public String getTitle() { return title; }
+    public String getFileName() { return fileName; }
 }
