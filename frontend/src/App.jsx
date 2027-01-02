@@ -8,6 +8,9 @@ export default function App() {
   useEffect(() => {
     fetch('/api/hello') // gets the security cookie
     fetch('/api/me').then(r => setLoggedIn(r.ok))
+    const expired = () => setLoggedIn(false)
+    window.addEventListener('session-expired', expired)
+    return () => window.removeEventListener('session-expired', expired)
   }, [])
 
   return (

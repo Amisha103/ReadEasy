@@ -47,14 +47,20 @@ public class BookController {
         String ext = lower.endsWith(".pdf") ? ".pdf"
                 : lower.endsWith(".epub") ? ".epub" : null;
         if (ext == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Only PDF and EPUB files are allowed");
+        }
+        if (books.countByOwnerEmail(principal.getName()) >= 50) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Library is full (50 books). Delete one first");
         }
         try (var in = file.getInputStream()) {
             String start = new String(in.readNBytes(4),
                     java.nio.charset.StandardCharsets.ISO_8859_1);
-            boolean valid = ext.equals(".pdf")
-                    ? start.equals("%PDF") : start.startsWith("PK");
-            if (!valid) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            if (ext.equals(".pdf") ? !start.equals("%PDF") : !start.startsWith("PK")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "This file is not a valid " + ext.substring(1).toUpperCase());
+            }
         }
         String title = name.substring(0, name.length() - ext.length());
         if (title.length() > 255) title = title.substring(0, 255);
@@ -83,6 +89,15 @@ public class BookController {
                         : MediaType.parseMediaType("application/epub+zip"))
                 .body(resource);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable Long id, Principal principal) throws IOException {
+        Book book = owned(id, principal);
+        books.delete(book); // phrases and notes are removed by the database
+        Files.deleteIfExists(uploadDir.resolve(book.getFileName()));
+    }
+
     record Progress(String position) {}
 
     @GetMapping("/{id}/progress")

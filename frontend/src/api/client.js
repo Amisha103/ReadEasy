@@ -1,8 +1,23 @@
 const token = () =>
   decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '')
 
+const request = async (url, options) => {
+  const res = await fetch(url, options)
+  if (res.status === 401 && url !== '/api/login') {
+    window.dispatchEvent(new Event('session-expired'))
+  }
+  return res
+}
+
+export const get = url => request(url)
+
+export const errorText = async res => {
+  const body = await res.json().catch(() => null)
+  return body?.detail ?? `Something went wrong (${res.status})`
+}
+
 export const post = (url, body, type) =>
-  fetch(url, {
+  request(url, {
     method: 'POST',
     headers: {
       'X-XSRF-TOKEN': token(),
@@ -12,7 +27,7 @@ export const post = (url, body, type) =>
   })
 
 export const remove = url =>
-  fetch(url, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': token() } })
+  request(url, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': token() } })
 
 export const saveProgress = (bookId, position) =>
   fetch(`/api/books/${bookId}/progress`, {

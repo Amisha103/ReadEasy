@@ -15,6 +15,9 @@ export default function AuthForm({ onLogin }) {
   async function login() {
     const res = await post('/api/login',
       new URLSearchParams({ username: email, password }))
+    if (res.status === 429) {
+      return setMessage('Too many attempts. Try again in 15 minutes')
+    }
     if (!res.ok) return setMessage('Wrong email or password')
     onLogin()
   }
