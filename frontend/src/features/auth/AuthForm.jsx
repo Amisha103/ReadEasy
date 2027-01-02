@@ -23,14 +23,15 @@ export default function AuthForm({ onLogin }) {
   }
 
   return (
-    <section>
-      <input placeholder="Email" value={email}
+    <form className="auth" onSubmit={e => { e.preventDefault(); login() }}>
+      <h2>Your books are waiting</h2>
+      <input type="email" required autoComplete="email" aria-label="Email" placeholder="Email" value={email}
         onChange={e => setEmail(e.target.value)} />
-      <input type="password" placeholder="Password (8+ characters)"
+      <input type="password" required autoComplete="current-password" aria-label="Password" placeholder="Password (8+ characters)"
         value={password} onChange={e => setPassword(e.target.value)} />
-      <button onClick={register}>Register</button>
-      <button onClick={login}>Log in</button>
+      <button type="submit">Log in</button>
+      <button type="button" className="quiet" onClick={register}>Create account</button>
       <p>{message}</p>
-    </section>
+    </form>
   )
 }

@@ -15,16 +15,16 @@ export default function App() {
 
   return (
     <main>
+      <header>
       <h1>ReadEasy</h1>
+        {loggedIn && (
+          <button className="quiet" onClick={() => post('/api/logout')
+            .then(() => window.location.reload())}>Log out</button>
+        )}
+      </header>
       {loggedIn
         ? <Library />
         : <AuthForm onLogin={() => setLoggedIn(true)} />}
-        {loggedIn && (
-  <button onClick={() => post('/api/logout')
-    .then(() => window.location.reload())}>
-    Log out
-  </button>
-)}
     </main>
   )
 }

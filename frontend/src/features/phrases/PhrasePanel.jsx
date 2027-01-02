@@ -17,7 +17,7 @@ export default function PhrasePanel({ bookId, selection, onJump }) {
   }
 
   return (
-    <aside>
+    <aside className="panel phrases">
       <button disabled={!selection?.text}
         onMouseDown={e => e.preventDefault()} onClick={save}>
         Save selected phrase
@@ -26,10 +26,12 @@ export default function PhrasePanel({ bookId, selection, onJump }) {
         {phrases.map(p => (
           <li key={p.id}>
             “{p.text}”
+            <div>
             <button onClick={() => onJump(p.location)}>Go to</button>
             <button onClick={() => remove(`${url}/${p.id}`).then(load)}>
               Delete
             </button>
+            </div>
           </li>
         ))}
       </ul>

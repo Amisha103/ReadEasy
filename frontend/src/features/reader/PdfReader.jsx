@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/TextLayer.css'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
@@ -12,6 +12,27 @@ export default function PdfReader({ book, onClose }) {
   const [page, setPage] = useState(null)
   const [total, setTotal] = useState(0)
   const [selection, setSelection] = useState(null)
+
+  const sheet = useRef(null)
+  const [width, setWidth] = useState(0)
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+    observer.observe(sheet.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const onSelect = () => {
+      const selected = window.getSelection()
+      const text = selected.toString().trim()
+      if (text && sheet.current?.contains(selected.anchorNode)) {
+        setSelection({ text, location: String(page) })
+      }
+    }
+    document.addEventListener('selectionchange', onSelect)
+    return () => document.removeEventListener('selectionchange', onSelect)
+  }, [page])
 
   useEffect(() => {
     loadProgress(book.id)
@@ -27,29 +48,31 @@ export default function PdfReader({ book, onClose }) {
 
   return (
     <section>
-      <button onClick={onClose}>Back to library</button>
+      <button className="quiet" onClick={onClose}>Back to library</button>
       <h2>{book.title}</h2>
-
-      <div onMouseUp={() => setSelection({
-        text: window.getSelection().toString().trim(),
-        location: String(page)
-      })}>
-        <Document file={`/api/books/${book.id}/file`}
-          onLoadSuccess={pdf => setTotal(pdf.numPages)}>
-          {page && <Page pageNumber={page} />}
-        </Document>
+      <div className="reader">
+        <div>
+          <div className="sheet" ref={sheet}>
+            <Document file={`/api/books/${book.id}/file`}
+              onLoadSuccess={pdf => setTotal(pdf.numPages)}>
+              {page && width > 0 && <Page pageNumber={page} width={width} />}
+            </Document>
+          </div>
+          <div className="turn">
+            <button disabled={!page || page <= 1}
+              onClick={() => goTo(page - 1)}>Previous</button>
+            <span>Page {page} of {total}</span>
+            <button disabled={!page || page >= total}
+              onClick={() => goTo(page + 1)}>Next</button>
+          </div>
+        </div>
+        <div>
+          <PhrasePanel bookId={book.id} selection={selection}
+            onJump={location => goTo(Number(location))} />
+          <NotePanel bookId={book.id} location={page && String(page)}
+            onJump={location => goTo(Number(location))} />
+        </div>
       </div>
-
-      <button disabled={!page || page <= 1}
-        onClick={() => goTo(page - 1)}>Previous</button>
-      <span> Page {page} of {total} </span>
-      <button disabled={!page || page >= total}
-        onClick={() => goTo(page + 1)}>Next</button>
-
-      <PhrasePanel bookId={book.id} selection={selection}
-        onJump={location => goTo(Number(location))} />
-        <NotePanel bookId={book.id} location={page && String(page)}
-  onJump={location => goTo(Number(location))} />
     </section>
   )
 }

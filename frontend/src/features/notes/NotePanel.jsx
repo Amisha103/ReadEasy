@@ -20,7 +20,7 @@ export default function NotePanel({ bookId, location, onJump }) {
   }
 
   return (
-    <aside>
+    <aside className="panel notes">
       <h3>Sticky notes</h3>
       <textarea value={content} placeholder="Your thought or summary"
         onChange={e => setContent(e.target.value)} />
@@ -29,11 +29,13 @@ export default function NotePanel({ bookId, location, onJump }) {
         {notes.map(n => (
           <li key={n.id}>
             {n.content}
+            <div>
             {n.location &&
               <button onClick={() => onJump(n.location)}>Go to</button>}
             <button onClick={() => remove(`${url}/${n.id}`).then(load)}>
               Delete
             </button>
+            </div>
           </li>
         ))}
       </ul>

@@ -54,14 +54,22 @@ export default function EpubReader({ book, onClose }) {
 
   return (
     <section>
-      <button onClick={onClose}>Back to library</button>
+      <button className="quiet" onClick={onClose}>Back to library</button>
       <h2>{book.title}</h2>
-      <p>{error}</p>
-      <div ref={viewer} style={{ background: 'white' }} />
-      <button onClick={() => rendition.current?.prev()}>Previous</button>
-      <button onClick={() => rendition.current?.next()}>Next</button>
-      <PhrasePanel bookId={book.id} selection={selection} onJump={jump} />
-      <NotePanel bookId={book.id} location={here} onJump={jump} />
+      <p role="alert">{error}</p>
+      <div className="reader">
+        <div>
+          <div ref={viewer} className="sheet" />
+          <div className="turn">
+            <button onClick={() => rendition.current?.prev()}>Previous</button>
+            <button onClick={() => rendition.current?.next()}>Next</button>
+          </div>
+        </div>
+        <div>
+          <PhrasePanel bookId={book.id} selection={selection} onJump={jump} />
+          <NotePanel bookId={book.id} location={here} onJump={jump} />
+        </div>
+      </div>
     </section>
   )
 }

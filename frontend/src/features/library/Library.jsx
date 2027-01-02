@@ -44,17 +44,21 @@ if (selected) {
   return (
     <section>
       <h2>My library</h2>
-      <input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip"
-  onChange={upload} />
-      <p>{message}</p>
-      <ul>
-  {books.map(b => (
-    <li key={b.id}>
-      <button onClick={() => setSelected(b)}>{b.title}</button>
-      <button onClick={() => deleteBook(b)}>Delete</button>
-    </li>
-  ))}
-</ul>
+      <label className="upload">Add a book
+        <input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip"
+          onChange={upload} />
+      </label>
+      <p role="status">{message}</p>
+      {books.length === 0 && <p>Your shelf is empty. Add a PDF or EPUB to start reading.</p>}
+      <ul className="shelf">
+        {books.map(b => (
+          <li key={b.id}>
+            <button className="cover" onClick={() => setSelected(b)}>{b.title}</button>
+            <button className="quiet" aria-label={`Delete ${b.title}`}
+              onClick={() => deleteBook(b)}>Delete</button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
