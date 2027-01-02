@@ -76,4 +76,27 @@ public class BookController {
                         : MediaType.parseMediaType("application/epub+zip"))
                 .body(resource);
     }
+    record Progress(String position) {}
+
+    @GetMapping("/{id}/progress")
+    Progress progress(@PathVariable Long id, Principal principal) {
+        return new Progress(owned(id, principal).getLastPosition());
+    }
+
+    @PutMapping("/{id}/progress")
+    void saveProgress(@PathVariable Long id, @RequestBody Progress progress,
+                      Principal principal) {
+        String position = progress.position();
+        if (position == null || position.length() > 2000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        Book book = owned(id, principal);
+        book.setLastPosition(position);
+        books.save(book);
+    }
+
+    private Book owned(Long id, Principal principal) {
+        return books.findByIdAndOwnerEmail(id, principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
 }

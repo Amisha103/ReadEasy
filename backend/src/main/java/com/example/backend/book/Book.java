@@ -14,6 +14,7 @@ public class Book {
 
     private String title;
     private String fileName;
+    private String lastPosition;
 
     protected Book() {}
 
@@ -26,4 +27,6 @@ public class Book {
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public String getFileName() { return fileName; }
+    public String getLastPosition() { return lastPosition; }
+    public void setLastPosition(String lastPosition) { this.lastPosition = lastPosition; }
 }
