@@ -49,6 +49,13 @@ public class BookController {
         if (ext == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+        try (var in = file.getInputStream()) {
+            String start = new String(in.readNBytes(4),
+                    java.nio.charset.StandardCharsets.ISO_8859_1);
+            boolean valid = ext.equals(".pdf")
+                    ? start.equals("%PDF") : start.startsWith("PK");
+            if (!valid) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
         String title = name.substring(0, name.length() - ext.length());
         if (title.length() > 255) title = title.substring(0, 255);
 

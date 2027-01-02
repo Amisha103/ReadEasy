@@ -1,8 +1,13 @@
-import EpubReader from './EpubReader'
-import PdfReader from './PdfReader'
+import { lazy, Suspense } from 'react'
+
+const EpubReader = lazy(() => import('./EpubReader'))
+const PdfReader = lazy(() => import('./PdfReader'))
 
 export default function Reader(props) {
-  return props.book.pdf
-    ? <PdfReader {...props} />
-    : <EpubReader {...props} />
+  const View = props.book.pdf ? PdfReader : EpubReader
+  return (
+    <Suspense fallback={<p>Opening book...</p>}>
+      <View {...props} />
+    </Suspense>
+  )
 }
