@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import ePub from 'epubjs'
-
+import PhrasePanel from '../phrases/PhrasePanel'
+import NotePanel from '../notes/NotePanel'
 export default function Reader({ book, onClose }) {
   const viewer = useRef(null)
   const rendition = useRef(null)
   const [error, setError] = useState('')
-
+  const [selection, setSelection] = useState(null)
+  const [here, setHere] = useState(null)
   useEffect(() => {
     let epub
     let cancelled = false
@@ -23,7 +25,11 @@ export default function Reader({ book, onClose }) {
         return rendition.current.display()
       })
       .catch(() => setError('Could not open this book'))
-
+     rendition.current.on('selected', (cfi, contents) =>
+  setSelection({
+    text: contents.window.getSelection().toString().trim(),
+    location: cfi
+  }))
     return () => {
       cancelled = true
       rendition.current = null
@@ -39,6 +45,10 @@ export default function Reader({ book, onClose }) {
       <div ref={viewer} style={{ background: 'white' }} />
       <button onClick={() => rendition.current?.prev()}>Previous</button>
       <button onClick={() => rendition.current?.next()}>Next</button>
+      <PhrasePanel bookId={book.id} selection={selection}
+  onJump={location => rendition.current?.display(location)} />
+  <NotePanel bookId={book.id} location={here}
+  onJump={location => rendition.current?.display(location)} />
     </section>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import AuthForm from './features/auth/AuthForm'
 import Library from './features/library/Library'
-
+import { post } from './api/client'
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
 
@@ -16,6 +16,12 @@ export default function App() {
       {loggedIn
         ? <Library />
         : <AuthForm onLogin={() => setLoggedIn(true)} />}
+        {loggedIn && (
+  <button onClick={() => post('/api/logout')
+    .then(() => window.location.reload())}>
+    Log out
+  </button>
+)}
     </main>
   )
 }
